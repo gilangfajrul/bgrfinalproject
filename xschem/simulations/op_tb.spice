@@ -1,0 +1,88 @@
+** sch_path: /home/gilang/asic/bgrfinalproject/xschem/op_tb.sch
+**.subckt op_tb
+x1 VDD VSS Vp Vn vout op
+V0 VSS GND 0
+V2 VDD GND {vdd}
+E1 Vp net2 net1 GND 0.5
+E2 Vn net2 net1 GND -0.5
+Vdm net1 GND dc 0 ac 1
+Vcm net2 GND {vcm}
+**** begin user architecture code
+
+
+
+.param vdd=1.8
+.param vcm=0.9
+.include ../sizing_op.spice
+*.include ../sizing_ota-5t-buf.spice
+.control
+save all
+op
+remzerovec
+write op_tb.raw
+set appendwrite
+*set wr_singlescale
+*set wr_vecnames
+option numdgt=3
+
+*tran 0.1n 100n
+*plot Vn
+*meas tran ave_v avg vdd
+*meas tran ave_i avg i(v1)
+*let average_power=(-ave_i*ave_v)
+*print average_power
+*write op5_tb.raw
+
+ac dec 100 0.1 10e12
+*remzerovec
+write op_tb.raw
+meas ac GBW when vdb(vout)=0
+meas ac vout0dbphaserad find vp(vout) when vdb(vout)=0
+let vout0dbphasedeg='vout0dbphaserad/pi*180'
+print vout0dbphasedeg
+let phase_margin='vout0dbphasedeg+180'
+print phase_margin
+meas ac gain_max max vdb(vout)
+*meas ac gain_margin find vdb(out) when vp(out)='-pi'
+*meas ac '-3db_voutbw' when vdb(out)='gain_max-3'
+let phase='vp(vout)/pi*180'
+plot phase vdb(vout)
+*wrdata op5_tb.txt vdb(out) phase
+*write op5_vdb_vp.raw vdb(out) phase
+unset appendwrite
+set altshow
+show >> op_tb.lis
+.endc
+
+
+.lib /home/gilang/pdk/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  op.sym # of pins=5
+** sym_path: /home/gilang/asic/bgrfinalproject/xschem/op.sym
+** sch_path: /home/gilang/asic/bgrfinalproject/xschem/op.sch
+.subckt op vdde avss vip vin out
+*.iopin vdde
+*.iopin avss
+*.ipin vin
+*.ipin vip
+*.opin out
+XM8 out net1 vdde vdde sky130_fd_pr__pfet_01v8 L={l2} W={w2} nf={nf2} ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+XM9 net1 net1 vdde vdde sky130_fd_pr__pfet_01v8 L={l2} W={w2} nf={nf2} ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+XM5 net2 net3 avss avss sky130_fd_pr__nfet_01v8 L={l0} W={w0} nf={nf0} ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+XM3 out vip net2 avss sky130_fd_pr__nfet_01v8 L={l1} W={w1} nf={nf1} ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+XM4 net1 vin net2 avss sky130_fd_pr__nfet_01v8 L={l1} W={w1} nf={nf1} ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+C1 out avss 1p m=1
+XM1 net3 net3 avss avss sky130_fd_pr__nfet_01v8 L={l0} W={w0} nf={nf0} ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+I0 vdde net3 {ib}
+.ends
+
+.GLOBAL GND
+.end
